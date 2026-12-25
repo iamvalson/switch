@@ -134,6 +134,30 @@ public sealed class OrbWindowTests : IDisposable
     }, new AppSettings { X = 90000, Y = -90000, WelcomeShown = true });
 
     [Fact]
+    public void A_shortcut_owned_by_another_app_is_refused_and_the_old_one_kept() => WithOrb(orb =>
+    {
+        var taken = Shortcut.Find("Ctrl+Shift+F9");
+        Assert.True(orb.ChangeShortcut(Shortcut.Find("None")));
+        // Registering without a window makes this thread the owner, just like another app would be.
+        Assert.True(Native.RegisterHotKey(0, 77, taken.Modifiers, taken.Key));
+        try
+        {
+            Assert.False(orb.ChangeShortcut(taken));
+            Assert.Equal("None", orb.Shortcut.Label);
+            Assert.True(orb.ShortcutWorks);
+            Assert.Equal("Ctrl+Shift+F9 is used by another app", orb.PillMessage);
+        }
+        finally
+        {
+            Native.UnregisterHotKey(0, 77);
+        }
+
+        Assert.True(orb.ChangeShortcut(taken));
+        Assert.Equal(taken, orb.Shortcut);
+        return Task.CompletedTask;
+    });
+
+    [Fact]
     public void Glass_mode_can_be_switched_while_running() => WithOrb(async orb =>
     {
         orb.ShowInScreenshots = true;

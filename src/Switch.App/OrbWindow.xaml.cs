@@ -95,8 +95,11 @@ public partial class OrbWindow : Window
 
     internal bool LiveGlass { get; private set; }
 
-    /// <summary>True when the show/hide shortcut belongs to Switch and not to another app.</summary>
-    public bool ShortcutAvailable { get; private set; }
+    /// <summary>The show/hide shortcut the user chose.</summary>
+    public Shortcut Shortcut => Shortcut.Find(_settings.Shortcut);
+
+    /// <summary>False when another app already owns the chosen shortcut.</summary>
+    public bool ShortcutWorks { get; private set; }
 
     public bool ShowInScreenshots
     {
@@ -158,7 +161,7 @@ public partial class OrbWindow : Window
 
         Dismiss();
         _backdrop.Dispose();
-        if (_handle != 0) Native.UnregisterHotKey(_handle, 1);
+        ReleaseShortcut();
         Close();
     }
 
@@ -171,7 +174,8 @@ public partial class OrbWindow : Window
         // Keep the orb out of Alt+Tab and never let it steal focus from what the user is doing.
         var style = Native.GetWindowLongPtr(_handle, Native.ExtendedStyle);
         Native.SetWindowLongPtr(_handle, Native.ExtendedStyle, style | Native.ToolWindow | Native.NoActivate);
-        ShortcutAvailable = Native.RegisterHotKey(_handle, 1, Native.ModControl | Native.ModAlt | Native.ModNoRepeat, Native.KeySpace);
+        ShortcutWorks = Claim(Shortcut);
+        if (!ShortcutWorks) Log.Info($"{Shortcut.Label} is used by another app");
         ApplyCapturePolicy();
 
         if (_settings is { X: { } x, Y: { } y })
@@ -211,6 +215,31 @@ public partial class OrbWindow : Window
     }
 
     private static int Reach(double scale) => (int)Math.Ceiling(Dips * scale * 0.43);
+
+    /// <summary>Changes the shortcut, or keeps the current one and says why if another app has it.</summary>
+    public bool ChangeShortcut(Shortcut shortcut)
+    {
+        var previous = Shortcut;
+        ReleaseShortcut();
+        if (Claim(shortcut))
+        {
+            ShortcutWorks = true;
+            Remember(_settings with { Shortcut = shortcut.Label });
+            return true;
+        }
+
+        ShortcutWorks = shortcut != previous && Claim(previous);
+        ShowPill($"{shortcut.Label} is used by another app", TimeSpan.FromSeconds(5));
+        return false;
+    }
+
+    private bool Claim(Shortcut shortcut) =>
+        shortcut.IsNone || Native.RegisterHotKey(_handle, 1, shortcut.Modifiers | Native.ModNoRepeat, shortcut.Key);
+
+    private void ReleaseShortcut()
+    {
+        if (_handle != 0) Native.UnregisterHotKey(_handle, 1);
+    }
 
     private nint OnMessage(nint window, int message, nint wide, nint low, ref bool handled)
     {

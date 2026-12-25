@@ -22,10 +22,7 @@ internal struct NativeRect
 internal static partial class Native
 {
     public const int HotKeyMessage = 0x0312;
-    public const uint ModAlt = 1;
-    public const uint ModControl = 2;
     public const uint ModNoRepeat = 0x4000;
-    public const uint KeySpace = 0x20;
 
     public const int ExtendedStyle = -20;
     public const nint ToolWindow = 0x80;
