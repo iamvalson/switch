@@ -38,7 +38,7 @@ jobs:
           if (-not $match.Success) { throw "CHANGELOG.md has no section for $version" }
           $match.Groups[1].Value.Trim() | Set-Content notes.md
           "number=$version" >> $env:GITHUB_OUTPUT
-      - run: dotnet test Switch.slnx -c Release
+      - run: dotnet test --solution Switch.slnx -c Release
       - name: Install Inno Setup
         run: choco install innosetup --no-progress -y
       - run: ./scripts/package.ps1 -Version ${{ steps.version.outputs.number }}

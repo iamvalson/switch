@@ -53,7 +53,7 @@ You need the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
 ```powershell
 dotnet run --project src/Switch.App   # run the app
-dotnet test Switch.slnx               # run the tests
+dotnet test --solution Switch.slnx    # run the tests
 ./scripts/package.ps1                 # build the installer (needs Inno Setup)
 ```
 

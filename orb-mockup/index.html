@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Orb converter mockup</title>
+<meta name="claude:search" content="Interactive mockup of a desktop file converter. Drag a sample file onto a floating liquid glass orb, a glass ring of formats flows out around it, and dropping on a format creates a converted copy. Compares opening straight to formats with choosing document or image first. Teal desktop wallpaper, radial menu, drag and drop prototype.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#10292b;--pale:#f2faf7;--coral:#ff7a59;--deep:#0b3336}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--pale);font:16px/1.45 Figtree,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+button{font:inherit;font-weight:600;color:inherit;background:none;border:0;border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#ctl{display:flex;flex-wrap:wrap;align-items:center;font-size:14px;color:#a9c9c4}#ctl button{padding:0 10px}
+#ctl [aria-pressed=true]{color:#fff;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+#desk{flex:1;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#wall{position:absolute;inset:0;width:100%;height:100%}
+#files{position:absolute;left:16px;top:16px;display:grid;gap:4px;grid-auto-flow:column;grid-template-rows:repeat(4,auto)}
+.file{width:104px;padding:8px 4px;display:grid;justify-items:center;gap:4px;font-size:14px;font-weight:500;cursor:grab;touch-action:none;overflow-wrap:anywhere;line-height:1.2;text-shadow:0 1px 3px #0009}
+.file:hover{background:#ffffff24}
+.file svg,#ghost svg{width:46px;height:56px;display:block}
+.file.new{background:#ffffff2e}
+#ghost{position:absolute;left:0;top:0;pointer-events:none;z-index:5;display:none}
+#ghost svg{width:32px;height:39px;filter:drop-shadow(0 6px 8px #0007)}
+#orb{position:absolute;pointer-events:none}
+#glass{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#orb span{position:absolute;transform:translate(-50%,-50%);color:#fff;font-weight:600;font-size:13px;white-space:nowrap;text-shadow:0 1px 3px #0009;transition:color .15s}
+#orb span.on{color:var(--ink);text-shadow:none}
+#orb span.off{opacity:.45}
+#core{left:50%;top:50%}
+#grab{position:absolute;border-radius:50%;padding:0;cursor:move;touch-action:none}
+footer{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:6px 20px;background:#06262a}
+#hint{flex:1 1 180px;margin:0;font-size:15px}
+#tray{display:flex;align-items:center;gap:8px}
+#tray i{width:16px;height:16px;border-radius:50%;background:#6c8587}
+#tray[aria-pressed=true] i{background:var(--coral)}
+@media(max-width:640px){#ctl{order:3;flex-basis:100%}#ctl span{display:none}#ctl button{padding:0 9px}
+#files{left:8px;right:8px;top:8px;grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(4,minmax(0,1fr))}.file{width:auto;font-size:13px}footer{padding:6px 16px}}
+</style></head><body>
+<main id="desk"><h1>Orb converter mockup</h1>
+<svg id="wall" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
+<linearGradient id="a" x2="0" y2="1"><stop stop-color="#1d6b6c"/><stop offset="1" stop-color="#3f9a8f"/></linearGradient>
+<linearGradient id="b" x2="1" y2="1"><stop stop-color="#2b8580"/><stop offset="1" stop-color="#175a5e"/></linearGradient>
+<linearGradient id="c" x2="1" y2="1"><stop stop-color="#1a6367"/><stop offset="1" stop-color="#0f4348"/></linearGradient>
+<linearGradient id="d" x2="1" y2="1"><stop stop-color="#124c51"/><stop offset="1" stop-color="#0a2f34"/></linearGradient></defs>
+<path fill="url(#a)" d="M0 0h1200v700H0z"/><circle cx="800" cy="270" r="135" fill="#d9583c"/><path fill="url(#b)" d="M0 330C240 170 420 400 680 300S1040 90 1200 170v530H0z"/><path fill="none" stroke="#7cc4b6" stroke-width="3" d="M0 330C240 170 420 400 680 300S1040 90 1200 170M0 375C240 215 420 445 680 345S1040 135 1200 215"/><path fill="url(#c)" d="M0 480C220 360 480 560 740 430S1080 300 1200 330v370H0z"/><path fill="none" stroke="#4fa39b" stroke-width="3" d="M0 480C220 360 480 560 740 430S1080 300 1200 330M0 525C220 405 480 605 740 475S1080 345 1200 375"/><path fill="url(#d)" d="M0 610C260 500 520 680 800 570s300-90 400-80v210H0z"/></svg>
+<div id="files"></div>
+<button id="grab" aria-label="Orb. Drag or use arrow keys to move it. Select it to make it ripple."></button>
+<canvas id="glass" aria-hidden="true"></canvas><div id="orb"><span id="core"></span></div>
+<div id="ghost"></div></main>
+<footer><p id="hint" role="status">Drag a file onto the orb.</p><div id="ctl" role="group" aria-label="Mockup controls"><span>Mockup only:</span><button id="m-direct" aria-pressed="true">Straight to formats</button><button id="m-type" aria-pressed="false">Type first</button><button id="play">Play demo</button><button id="reset">Reset</button></div><button id="tray" aria-pressed="true"><i></i>Orb</button></footer>
+<script>
+{
+const $=i=>document.getElementById(i),desk=$('desk'),orb=$('orb'),grab=$('grab'),ghost=$('ghost'),core=$('core');
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const FORMATS={docx:['PDF','TXT','HTML','RTF'],pdf:['PNG','JPG','TXT'],png:['JPG','WEBP','ICO','BMP','PDF'],jpg:['PNG','WEBP','ICO','BMP','PDF'],webp:['PNG','JPG','ICO','BMP','PDF'],ico:['PNG','JPG','WEBP','BMP'],bmp:['PNG','JPG','WEBP','ICO','PDF'],txt:['PDF','DOCX','HTML','RTF'],html:['PDF','DOCX','TXT','RTF'],rtf:['PDF','DOCX','TXT','HTML']};
+const isImg=e=>/^(png|jpg|webp|ico|bmp)$/.test(e);
+const SAMPLE=['report.docx','invoice.pdf','holiday.png','portrait.jpg'];
+let files=SAMPLE.map(n=>({n})),mode='direct',stage='idle',drag=null,ptr={x:0,y:0},hot=-1,hotAt=0,visible=true,demo=0,S=460,pos={x:.62,y:.46},busyAt=0,job=null;
+const ext=n=>n.split('.').pop(),say=t=>$('hint').textContent=t;
+const icon=n=>{const e=ext(n),im=isImg(e);return `<svg viewBox="0 0 46 56" aria-hidden="true"><path fill="#f2faf7" d="M4 2h26l12 12v40H4z"/><path fill="#b9d3cd" d="M30 2v12h12z"/>${im?'<path fill="#8cc9be" d="M9 18h28v18H9z"/><path fill="#2b8580" d="M9 36l9-11 7 7 5-4 7 8z"/><circle cx="30" cy="23" r="2.5" fill="#ff7a59"/>':'<path stroke="#8aa8a4" stroke-width="2.5" d="M10 20h24M10 26h26M10 32h19"/>'}<text x="23" y="49" text-anchor="middle" font-size="10" font-weight="700" fill="#10292b" font-family="Figtree,sans-serif">${e.toUpperCase()}</text></svg>`};
+const drawFiles=()=>{$('files').innerHTML=files.map((f,i)=>`<button class="file${f.fresh?' new':''}" data-i="${i}">${icon(f.n)}${f.n}</button>`).join('')};
+
+/* liquid glass: one distance field, so orb and ring merge like droplets and bend the wallpaper */
+const FS=`#version 300 es
+precision highp float;
+uniform vec2 res,c,pull;uniform float u,n,open,busy,R,glow,time,ping;uniform float lift[6],dim[6];uniform sampler2D wall;out vec4 o;
+const float PI=3.14159265;
+float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
+int idx(vec2 p){float w=2.*PI/n,a=atan(p.x,p.y);if(n<2.5)a+=PI*.5;return int(mod(floor(a/w+.5)+n,n));}
+float map(vec2 p){
+ float ball=smin(length(p)-R,length(p-pull)-R*.64,clamp(R*.67,.01,.35));
+ if(open<.01)return ball;
+ float w=2.*PI/n,a=atan(p.x,p.y),r=length(p);if(n<2.5)a-=PI*.5;
+ a=mod(a+w*.5,w)-w*.5;vec2 q=r*vec2(abs(sin(a)),cos(a));
+ float rm=mix(.35,1.68,open),hw=mix(.12,.45,open)+lift[idx(p)]*.07;
+ vec2 e=vec2(abs(r-rm)-hw,dot(q,vec2(cos(w*.5),-sin(w*.5)))+.05*open-lift[idx(p)]*.015)+.17*open;
+ float ring=min(max(e.x,e.y),0.)+length(max(e,0.))-.17*open;
+ return smin(ball,ring,mix(.5,.04,smoothstep(.3,1.,open)));}
+vec3 bg(vec2 f,float l){return textureLod(wall,f/res,l).rgb;}
+void main(){
+ vec2 f=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y),p=(f-c)/u;p.y=-p.y;
+ if(length(p)>2.8){o=vec4(0);return;}
+ float d=map(p),px=1./u,h=.006;
+ float sh=.34*exp(-max(map(p+vec2(0.,.1)),0.)*7.);
+ vec4 outc=vec4(0,.05,.06,1)*sh;outc.a=sh;
+ float ar=length(p);
+ if(d<px){
+  vec2 g=vec2(map(p+vec2(h,0))-map(p-vec2(h,0)),map(p+vec2(0,h))-map(p-vec2(0,h)));g/=max(length(g),1e-4);
+  float co=1.-smoothstep(.82,1.15,ar);float bev=mix(.24,.46,co),t=clamp(-d/bev,0.,1.),k=1.-sqrt(max(0.,1.-(1.-t)*(1.-t)));
+  vec2 off=vec2(-g.x,g.y)*k*u*mix(.7,1.15,co)*smoothstep(0.,.12,length(p));
+  off+=(c-f)*.12*co;
+  float l=mix(1.6,.6,co);
+  vec3 col=vec3(bg(f+off*1.10,l).r,bg(f+off,l).g,bg(f+off*.90,l).b);
+  float hot=0.,dm=0.;if(open>.3){int i=idx(p);hot=lift[i]*(1.-co);dm=dim[i]*(1.-co);}
+  col=mix(col,vec3(.03,.17,.19),mix(.16+dm*.2,.05,co));
+  col=mix(col,vec3(.97,1.,.99),.05+hot*.74);
+  {vec2 q=p/R;float lv=q.y+.12+.13*sin(q.x*2.6+time*1.3)+.05*sin(q.x*5.-time*1.9);float fill=smoothstep(.10,-.10,lv);vec3 liq=mix(vec3(1.,.36,.22),vec3(1.,.66,.36),clamp(.5+q.x*.4-q.y*.3,0.,1.));col=mix(col,liq,fill*glow*co);}
+  vec2 L=normalize(vec2(-.6,.8));float al=dot(g,L);
+  float rim=smoothstep(-.045,-.008,d),soft=pow(1.-t,3.);
+  col+=rim*(.12+.85*pow(max(al,0.),2.5)+.5*pow(max(-al,0.),3.))*(1.-dm*.7);
+  col+=soft*(.16*max(al,0.)+.09*max(-al,0.));
+  col-=soft*.10*(1.-abs(al));
+  {float s=length((p/R*.78-vec2(-.27,.42))*mat2(.8,.6,-.6,.8)*vec2(.55,1.6));col+=.28*co*smoothstep(.2,.0,s);}
+  outc=mix(outc,vec4(clamp(col,0.,1.),1),smoothstep(px,-px,d));
+ }
+ if(ping<1.){for(int i=0;i<2;i++){float t=clamp(ping*1.35-float(i)*.35,0.,1.),b=smoothstep(.05,0.,abs(ar-mix(.5,2.6,1.-pow(1.-t,2.)))-.02)*(1.-t)*step(.001,t)*.9;outc=mix(outc,vec4(1.,.86,.78,1.),b*(1.-outc.a*step(d,0.)));}}
+ if(busy>0.){float a=mod(atan(p.x,p.y)+2.*PI,2.*PI);float b=smoothstep(px,-px,abs(ar-R-.22)-.035);outc=mix(outc,vec4(1),b*(a<busy*2.*PI?1.:.22));}
+ o=outc;}`;
+const cv=$('glass'),gl=cv.getContext('webgl2',{premultipliedAlpha:true}),ok=!!gl;
+let segs=[],items=[],grow=0,vel=0,count=5,dims=[],prevT=0,busyK=0,rad=.52,rv=0,glow=.8,pingAt=-1e4,pull=[0,0],U={},wallImg=new Image();
+const lifts=new Float32Array(6);
+if(ok){const pr=gl.createProgram();for(const[t,src]of[[gl.VERTEX_SHADER,'#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1?3:-1,gl_VertexID==2?3:-1);gl_Position=vec4(p,0,1);}'],[gl.FRAGMENT_SHADER,FS]]){const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));gl.attachShader(pr,x)}
+ gl.linkProgram(pr);gl.useProgram(pr);for(const k of['res','c','pull','u','n','open','busy','R','glow','time','ping','lift','dim'])U[k]=gl.getUniformLocation(pr,k);
+ gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+ const w=$('wall').cloneNode(true);w.setAttribute('xmlns','http://www.w3.org/2000/svg');w.setAttribute('width',1200);w.setAttribute('height',700);wallImg.onload=()=>sizeGlass(true);wallImg.src='data:image/svg+xml,'+encodeURIComponent(new XMLSerializer().serializeToString(w))}
+else say('This mockup needs WebGL 2, which this browser has turned off.');
+function sizeGlass(force){const k=Math.min(devicePixelRatio||1,2),w=Math.round(desk.clientWidth*k),h=Math.round(desk.clientHeight*k);if(!w||!h||(!force&&cv.width===w&&cv.height===h))return;cv.width=w;cv.height=h;gl.viewport(0,0,w,h);
+ if(!wallImg.naturalWidth)return;const t=document.createElement('canvas');t.width=w;t.height=h;const q=Math.max(w/1200,h/700);t.getContext('2d').drawImage(wallImg,(w-1200*q)/2,(h-700*q)/2,1200*q,700*q);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,t);gl.generateMipmap(gl.TEXTURE_2D)}
+function build(list){
+ segs.forEach(s=>s.l.remove());segs=[];items=list;hot=-1;if(!list.length)return;
+ count=list.length;dims=list.map(i=>i.off?1:0);lifts.fill(0);grow=still?1:Math.min(grow,.45);vel=0;
+ list.forEach((it,i)=>{const mid=count===2?(i?0:Math.PI):Math.PI/2-i*Math.PI*2/count,l=document.createElement('span');l.textContent=it.t;if(it.off)l.className='off';orb.append(l);segs.push({l,mid})})}
+function formats(){stage='formats';build(FORMATS[ext(drag.n)].map(t=>({t})));say('Drop on a format to convert '+drag.n+'.')}
+function openRing(){if(mode==='direct')return formats();const im=isImg(ext(drag.n));stage='type';build([{t:'Docs',off:im},{t:'Image',off:!im}]);say('Hold over '+(im?'Image':'Document')+' for a moment.')}
+function close(){stage='idle';build([])}
+
+/* drag */
+const centre=()=>({x:pos.x*desk.clientWidth,y:pos.y*desk.clientHeight});
+function place(){const w=desk.clientWidth,h=desk.clientHeight;S=Math.min(290,w-8,h*.98);const m=S*.43;
+ let c=centre();c.x=Math.min(Math.max(c.x,m),w-m);c.y=Math.min(Math.max(c.y,m),h-m);pos={x:c.x/w,y:c.y/h};
+ orb.style.cssText=`width:${S}px;height:${S}px;left:${c.x-S/2}px;top:${c.y-S/2}px;display:${visible?'block':'none'}`;
+ const d=S*.23;grab.style.cssText=`width:${d}px;height:${d}px;left:${c.x-d/2}px;top:${c.y-d/2}px;display:${visible?'block':'none'}`;cv.style.display=visible?'block':'none';sizeGlass()}
+function greet(){if(!visible||stage!=='idle'||drag)return;if(!still){rad=.02;rv=0}pingAt=performance.now()}
+function start(f,x,y){drag=f;ghost.innerHTML=icon(f.n);ghost.style.display='block';move(x,y)}
+function move(x,y){if(!drag)return;ptr={x,y};ghost.style.transform=`translate(${x+6}px,${y+12}px) rotate(-5deg)`;if(!visible||stage==='busy')return;
+ const c=centre(),u=2.65/(S/2),dx=(x-c.x)*u,dy=(c.y-y)*u,r=Math.hypot(dx,dy);
+ if(stage==='idle'){if(r<1)openRing();return}
+ if(r>2.9){close();say('Drag a file onto the orb.');return}
+ let h=-1;if(r>1.05){const a=Math.atan2(dy,dx),n=items.length;h=n===2?(dx>0?1:0):((Math.round((Math.PI/2-a)/(Math.PI*2/n))%n)+n)%n;if(items[h].off)h=-1}
+ if(h!==hot){hot=h;hotAt=performance.now()}}
+function end(){const f=drag,h=hot;ghost.style.display='none';
+ if(f&&stage==='formats'&&h>=0){const to=items[h].t;job={f,to};build([]);stage='busy';busyAt=performance.now();say('Converting '+f.n+' to '+to+'…')}
+ else if(stage!=='busy'){if(stage!=='idle')say('Cancelled. Nothing was converted.');close()}drag=null}
+function finish(){const base=job.f.n.replace(/\.[^.]+$/,''),e=job.to.toLowerCase();let n=base+'.'+e,k=2;while(files.some(f=>f.n===n))n=`${base}-${k++}.${e}`;
+ files.forEach(f=>f.fresh=0);files.push({n,fresh:1});if(files.length>8)files.splice(4,1);drawFiles();job=null;stage='idle';say(n+' saved next to the original.')}
+const local=e=>{const r=desk.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+function stopDemo(){if(demo){demo=0;if(drag){hot=-1;end()}}}
+$('files').onpointerdown=e=>{const b=e.target.closest('.file');if(!b||e.button||stage==='busy')return;stopDemo();if(drag)return;e.preventDefault();b.focus();start(files[b.dataset.i],...local(e));
+ const mv=v=>{if(v.pointerId===e.pointerId)move(...local(v))},up=v=>{if(v.pointerId!==e.pointerId)return;removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);if(v.type==='pointercancel')hot=-1;end()};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)};
+$('files').onkeydown=e=>{const b=e.target.closest('.file');if(b&&e.key==='Enter'){e.preventDefault();play(+b.dataset.i)}};
+let moved=0;grab.onclick=()=>{if(!moved)greet();moved=0};
+grab.onpointerdown=e=>{stopDemo();moved=0;const sx=e.clientX,sy=e.clientY;grab.setPointerCapture(e.pointerId);const[x,y]=local(e),c=centre(),ox=c.x-x,oy=c.y-y;grab.onpointermove=v=>{if(!moved&&Math.hypot(v.clientX-sx,v.clientY-sy)<4)return;moved=1;const[a,b]=local(v);pos={x:(a+ox)/desk.clientWidth,y:(b+oy)/desk.clientHeight};place()};grab.onpointerup=grab.onpointercancel=()=>grab.onpointermove=null};
+grab.onkeydown=e=>{const d={ArrowLeft:[-.03,0],ArrowRight:[.03,0],ArrowUp:[0,-.03],ArrowDown:[0,.03]}[e.key];if(d){e.preventDefault();pos.x+=d[0];pos.y+=d[1];place()}};
+desk.addEventListener('pointermove',e=>{if(!drag){const[x,y]=local(e);ptr={x,y}}});
+
+/* demo */
+const wait=(ms,id)=>new Promise(r=>setTimeout(()=>r(demo===id),ms));
+const glide=(x,y,ms,id)=>new Promise(r=>{const a={...ptr},t0=performance.now();const f=t=>{if(demo!==id)return r(false);const k=Math.min(1,Math.max(0,(t-t0)/ms)),q=k*k*(3-2*k);move(a.x+(x-a.x)*q,a.y+(y-a.y)*q);k<1?requestAnimationFrame(f):r(true)};requestAnimationFrame(f)});
+async function play(i=2){if(stage==='busy')return;stopDemo();if(drag)return;if(!visible)toggle();i=Math.min(i,files.length-1);const id=demo=performance.now(),b=$('files').children[i].getBoundingClientRect(),d=desk.getBoundingClientRect(),f=files[i],c=centre(),k=S/2/2.65*1.68;
+ if(!FORMATS[ext(f.n)]){demo=0;return}
+ start(f,b.left-d.left+b.width/2,b.top-d.top+30);
+ if(!await glide(c.x,c.y,1200,id)||!await wait(500,id))return;
+ if(mode==='type'){if(!await glide(c.x+(isImg(ext(f.n))?k:-k),c.y,500,id)||!await wait(1100,id))return}
+ const a=Math.PI/2-Math.PI*2/items.length;
+ if(!await glide(c.x+Math.cos(a)*k,c.y-Math.sin(a)*k,700,id)||!await wait(600,id))return;
+ demo=0;end()}
+function toggle(){stopDemo();visible=!visible;$('tray').setAttribute('aria-pressed',visible);if(stage!=='busy')close();place();if(visible)greet();say(visible?'Drag a file onto the orb.':'Orb hidden. Select Orb to bring it back.')}
+function setMode(m){stopDemo();mode=m;$('m-direct').setAttribute('aria-pressed',m==='direct');$('m-type').setAttribute('aria-pressed',m==='type');play()}
+
+/* loop */
+function frame(t){requestAnimationFrame(frame);if(!visible)return;
+ const c=centre(),dt=Math.min(.033,(t-prevT)/1000||.016),un=S/2/2.65,k=cv.width/desk.clientWidth;prevT=t;
+ const goal=segs.length?1:0;if(still)grow=goal;else{vel+=((goal-grow)*190-vel*(goal?17:26))*dt;grow=Math.max(0,grow+vel*dt)}
+ let tx=0,ty=0;if(drag&&stage==='idle'&&!still){const dx=(ptr.x-c.x)/un,dy=(c.y-ptr.y)/un,r=Math.hypot(dx,dy)||1,q=Math.max(0,1-(r-1)/1.6)*.5;tx=dx/r*q;ty=dy/r*q}
+ {const g=segs.length||stage==='busy'?.8:.52;if(still)rad=g;else{rv+=((g-rad)*200-rv*17)*dt;rad=Math.max(.02,rad+rv*dt)}glow+=((g>.6?.0:.8)-glow)*.14}
+ pull[0]+=(tx-pull[0])*.18;pull[1]+=(ty-pull[1])*.18;
+ for(let i=0;i<6;i++)lifts[i]+=((i===hot?1:0)-lifts[i])*.22;
+ segs.forEach((s,i)=>{const R=(.35+1.33*grow)*un;s.l.style.left=S/2+Math.cos(s.mid)*R+'px';s.l.style.top=S/2-Math.sin(s.mid)*R+'px';s.l.style.opacity=Math.max(0,Math.min(1,grow*2-1))*(items[i].off?.55:1);s.l.classList.toggle('on',i===hot)});
+ if(drag&&stage==='type'&&hot>=0&&t-hotAt>650)formats();
+ busyK=0;if(stage==='busy'){busyK=Math.max(.001,Math.min(1,(t-busyAt)/1300));core.textContent=Math.round(busyK*100)+'%';if(busyK>=1){finish();busyK=0}}else core.textContent=hot>=0&&stage==='formats'?'to '+items[hot].t:'';
+ gl.uniform2f(U.res,cv.width,cv.height);gl.uniform2f(U.c,c.x*k,c.y*k);gl.uniform2f(U.pull,...pull);gl.uniform1f(U.u,un*k);gl.uniform1f(U.n,count);gl.uniform1f(U.open,grow);gl.uniform1f(U.busy,busyK);gl.uniform1f(U.R,rad);gl.uniform1f(U.glow,glow);gl.uniform1f(U.time,still?0:t/1000);gl.uniform1f(U.ping,still?1:Math.min(1,(t-pingAt)/1500));gl.uniform1fv(U.lift,lifts);gl.uniform1fv(U.dim,Float32Array.from({length:6},(_,i)=>dims[i]||0));
+ gl.drawArrays(gl.TRIANGLES,0,3)}
+drawFiles();
+if(ok){
+ $('play').onclick=()=>play();$('tray').onclick=toggle;$('m-direct').onclick=()=>setMode('direct');$('m-type').onclick=()=>setMode('type');
+ $('reset').onclick=()=>{if(stage==='busy')return;stopDemo();files=SAMPLE.map(n=>({n}));pos={x:.62,y:.46};drawFiles();close();place();say('Drag a file onto the orb.')};
+ const ro=new ResizeObserver(place);ro.observe(desk);if(innerWidth<=640)pos={x:.5,y:.62};place();requestAnimationFrame(frame);
+ greet()}
+}
+</script></body></html>

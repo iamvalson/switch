@@ -30,7 +30,7 @@ jobs:
       - run: dotnet build Switch.slnx -c Release
       - name: Check formatting
         run: dotnet format Switch.slnx --verify-no-changes --no-restore
-      - run: dotnet test Switch.slnx -c Release --no-build --logger trx --results-directory TestResults
+      - run: dotnet test --solution Switch.slnx -c Release --no-build --report-xunit-trx --results-directory TestResults
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
