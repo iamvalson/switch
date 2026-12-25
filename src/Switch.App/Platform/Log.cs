@@ -1,6 +1,6 @@
 namespace Switch.App.Platform;
 
-/// <summary>A small local log for bug reports. File names and image contents are never written to it.</summary>
+/// <summary>A small local log for bug reports. File names and contents are never written to it.</summary>
 internal static class Log
 {
     private const long MaxBytes = 512 * 1024;

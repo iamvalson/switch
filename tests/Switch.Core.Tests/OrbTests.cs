@@ -39,14 +39,14 @@ public class OrbTests
     public void Drag_choose_drop()
     {
         var session = new OrbSession();
-        Assert.True(session.DragEnter(["a.png", "notes.txt"]));
+        Assert.True(session.DragEnter(["a.png", "song.mp3"]));
         Assert.False(session.DragOver(0, 0));
         Assert.True(session.DragOver(0, 1.7));
 
         var request = session.Drop();
 
         Assert.Equal(OutputFormat.Jpg, request!.Format);
-        Assert.Equal(["a.png", "notes.txt"], request.Files);
+        Assert.Equal(["a.png", "song.mp3"], request.Files);
         Assert.Equal(OrbStage.Converting, session.Stage);
         session.Finished();
         Assert.Equal(OrbStage.Resting, session.Stage);

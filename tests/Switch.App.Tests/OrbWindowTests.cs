@@ -41,10 +41,26 @@ public sealed class OrbWindowTests : IDisposable
     });
 
     [Fact]
+    public void Dropping_a_pdf_offers_document_formats() => WithOrb(async orb =>
+    {
+        var source = Path.Combine(_folder, "report.pdf");
+        new ImageConverter().Convert(Picture("report.png"), OutputFormat.Pdf);
+        using (var drag = new ShellDrag(orb, ShellDrag.Files(source)))
+        {
+            drag.Enter(At(orb, 0, 0));
+            Assert.Equal(["JPG", "PNG", "TXT"], orb.Session.Formats.Select(f => f.Label));
+            drag.Leave();
+        }
+
+        await DropOn(orb, 0, source);
+        Assert.Equal("Saved report.jpg", orb.PillMessage);
+    });
+
+    [Fact]
     public void Several_files_are_converted_together() => WithOrb(async orb =>
     {
         File.WriteAllText(Path.Combine(_folder, "broken.png"), "not an image, just some text");
-        await DropOn(orb, 0, Picture("a.png"), Picture("b.png"), Path.Combine(_folder, "broken.png"), Path.Combine(_folder, "notes.txt"));
+        await DropOn(orb, 0, Picture("a.png"), Picture("b.png"), Path.Combine(_folder, "broken.png"), Path.Combine(_folder, "song.mp3"));
         Assert.Equal("2 converted, 1 skipped, 1 failed", orb.PillMessage);
         Assert.Equal(["a.jpg", "b.jpg"], Directory.GetFiles(_folder, "*.jpg").Select(f => Path.GetFileName(f)).Order());
     });
@@ -60,7 +76,7 @@ public sealed class OrbWindowTests : IDisposable
     [Fact]
     public void Things_it_cannot_convert_are_refused() => WithOrb(orb =>
     {
-        Refused(orb, ShellDrag.Files(Path.Combine(_folder, "letter.docx")), "Can't convert DOCX files yet");
+        Refused(orb, ShellDrag.Files(Path.Combine(_folder, "song.mp3")), "Can't convert MP3 files yet");
         Refused(orb, ShellDrag.Files(_folder), "Folders aren't supported yet");
         Refused(orb, new DataObject(DataFormats.UnicodeText, "some text"), "Drag files from a folder");
         return Task.CompletedTask;

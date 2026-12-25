@@ -13,13 +13,50 @@ public class FormatTests
     }
 
     [Fact]
-    public void Mixed_drops_offer_every_format() => Assert.Equal(6, Labels("a.png", "b.jpg", "c.txt").Length);
+    public void Mixed_drops_offer_every_format() => Assert.Equal(6, Labels("a.png", "b.jpg", "c.mp3").Length);
+
+    [Fact]
+    public void Documents_offer_what_this_pc_can_make()
+    {
+        var none = new Engines(false, false, false, null);
+        var edge = none with { Edge = "msedge.exe" };
+        var office = new Engines(true, true, true, "msedge.exe");
+
+        Assert.Equal(["JPG", "PNG", "TXT"], Labels(none, "a.pdf"));
+        Assert.Equal(["TXT"], Labels(none, "a.docx"));
+        Assert.Equal(["PDF", "JPG", "PNG", "TXT"], Labels(edge, "a.DOCX"));
+        Assert.Empty(Labels(edge, "a.doc", "b.xlsx", "c.pptx"));
+        Assert.Equal(["PDF", "JPG", "PNG"], Labels(edge, "a.txt"));
+        Assert.Equal(["PDF", "DOCX", "JPG", "PNG", "TXT"], Labels(office, "a.doc"));
+        Assert.Equal(["PDF", "JPG", "PNG"], Labels(office, "a.xlsx"));
+        Assert.Equal(["PDF", "DOCX", "JPG", "PNG"], Labels(office, "a.md"));
+    }
+
+    [Fact]
+    public void Mixed_files_offer_what_works_for_all_of_them()
+    {
+        var edge = new Engines(false, false, false, "msedge.exe");
+        Assert.Equal(["PDF", "JPG", "PNG"], Labels(edge, "a.pdf", "b.webp"));
+        Assert.Equal(["PDF", "JPG", "PNG", "TXT"], Labels(edge, "a.pdf", "b.docx"));
+        Assert.Equal(["PDF", "JPG", "PNG"], Labels(edge, "a.docx", "b.png", "c.xlsx"));
+    }
+
+    [Fact]
+    public void Says_which_app_is_missing()
+    {
+        var none = new Engines(false, false, false, null);
+        Assert.Equal("Microsoft Word", none.Missing("a.rtf"));
+        Assert.Equal("Microsoft Excel", none.Missing("a.xls"));
+        Assert.Null(none.Missing("a.pdf"));
+        Assert.Null(none.Missing("a.mp3"));
+        Assert.Null((none with { Word = true }).Missing("a.rtf"));
+    }
 
     [Fact]
     public void Unsupported_drops_offer_nothing()
     {
         Assert.Empty(Labels());
-        Assert.Empty(Labels("a.txt", "noextension", "photo.png.exe", "png"));
+        Assert.Empty(Labels("a.mp3", "noextension", "photo.png.exe", "png"));
     }
 
     [Theory]
@@ -47,4 +84,6 @@ public class FormatTests
     }
 
     private static string[] Labels(params string[] files) => [.. OutputFormat.For(files).Select(f => f.Label)];
+
+    private static string[] Labels(Engines engines, params string[] files) => [.. OutputFormat.For(files, engines).Select(f => f.Label)];
 }

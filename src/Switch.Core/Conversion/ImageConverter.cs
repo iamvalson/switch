@@ -40,7 +40,7 @@ public sealed class ImageConverter
         }
     }
 
-    private static FileStream OpenSource(string path)
+    internal static FileStream OpenSource(string path)
     {
         try
         {
@@ -140,7 +140,7 @@ public sealed class ImageConverter
             image.ColorSpace = ColorSpace.sRGB;
     }
 
-    private static void WriteImage(IMagickImage<byte> image, OutputFormat format, Stream stream)
+    internal static void WriteImage(IMagickImage<byte> image, OutputFormat format, Stream stream)
     {
         if (format == OutputFormat.Jpg)
         {

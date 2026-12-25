@@ -12,7 +12,7 @@ public enum OrbStage
 public sealed record DropRequest(IReadOnlyList<string> Files, OutputFormat Format);
 
 /// <summary>What the orb is doing. Holds no UI types, so every path through a drag can be tested.</summary>
-public sealed class OrbSession
+public sealed class OrbSession(Engines? engines = null)
 {
     private IReadOnlyList<string> _files = [];
 
@@ -29,7 +29,7 @@ public sealed class OrbSession
     public bool DragEnter(IReadOnlyList<string> files)
     {
         if (Stage != OrbStage.Resting) return Stage == OrbStage.Choosing;
-        var formats = OutputFormat.For(files);
+        var formats = OutputFormat.For(files, engines);
         if (formats.Count == 0) return false;
         _files = files;
         Formats = formats;

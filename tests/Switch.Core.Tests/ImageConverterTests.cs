@@ -313,7 +313,7 @@ public sealed class ImageConverterTests : IDisposable
         return ~crc;
     }
 
-    private static OutputFormat Format(string label) => OutputFormat.All.Single(f => f.Label == label);
+    private static OutputFormat Format(string label) => OutputFormat.Images.Single(f => f.Label == label);
 
     private IReadOnlyList<string> Converted(string source, OutputFormat format)
     {

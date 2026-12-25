@@ -123,7 +123,7 @@ public partial class OrbWindow : Window
         _idle.Start();
         Frame();
         if (_settings.WelcomeShown) return;
-        ShowPill("Drag an image onto the orb", TimeSpan.FromSeconds(8));
+        ShowPill("Drag an image or document onto the orb", TimeSpan.FromSeconds(8));
         Remember(_settings with { WelcomeShown = true });
     }
 
@@ -324,7 +324,7 @@ public partial class OrbWindow : Window
     {
         try
         {
-            // Images dragged straight out of a browser or a zip have no path on disk, so there is
+            // Files dragged straight out of a browser or a zip have no path on disk, so there is
             // nothing to save next to. Those report no files and are politely refused.
             return e.Data.GetDataPresent(DataFormats.FileDrop) && e.Data.GetData(DataFormats.FileDrop) is string[] files ? files : [];
         }
@@ -360,6 +360,7 @@ public partial class OrbWindow : Window
         ShowPill(
             files.Count == 0 ? "Drag files from a folder"
             : files.Any(Directory.Exists) ? "Folders aren't supported yet"
+            : files.Select(Engines.Installed.Missing).FirstOrDefault(app => app is not null) is { } app ? $"{Describe(files)} need {app}"
             : $"Can't convert {Describe(files)} yet",
             TimeSpan.FromSeconds(3));
     }

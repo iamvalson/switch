@@ -3,7 +3,7 @@ namespace Switch.Core.Conversion;
 /// <summary>Converts every dropped file in turn. One bad file never stops the rest.</summary>
 public sealed class BatchConverter(Func<string, OutputFormat, CancellationToken, ConversionResult> convert)
 {
-    public BatchConverter() : this(new ImageConverter().Convert)
+    public BatchConverter() : this(new FileConverter().Convert)
     {
     }
 

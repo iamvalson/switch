@@ -5,7 +5,7 @@
         WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True" Background="{x:Null}"
         ShowInTaskbar="False" ShowActivated="False" Topmost="True" WindowStartupLocation="Manual"
         FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13" FontWeight="SemiBold"
-        UseLayoutRounding="True" AutomationProperties.Name="Switch orb. Drag images here to convert them.">
+        UseLayoutRounding="True" AutomationProperties.Name="Switch orb. Drag images or documents here to convert them.">
   <Grid x:Name="Root">
     <!-- Almost invisible, but enough for Windows to send the pointer here and not to the desktop. -->
     <Ellipse x:Name="HitArea" Fill="#01000000" Width="76" Height="76"
