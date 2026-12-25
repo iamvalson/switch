@@ -14,6 +14,9 @@ public sealed record AppSettings
     /// </summary>
     public bool ShowInScreenshots { get; init; }
 
+    /// <summary>Label of the chosen <see cref="Settings.Shortcut"/>. Null means the default.</summary>
+    public string? Shortcut { get; init; }
+
     public bool WelcomeShown { get; init; }
 }
 

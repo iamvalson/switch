@@ -35,7 +35,8 @@ Documents such as Word files are planned but not supported yet.
 | --- | --- |
 | Move it | Drag it |
 | Find it | Click **Find orb** in the menu, or open Switch again |
-| Show or hide it | Press Ctrl+Alt+Space, or click the icon next to the clock |
+| Show or hide it | Press Win+Shift+O, or click the icon next to the clock |
+| Change the shortcut | Right-click the orb and choose **Shortcut** |
 | Open the menu | Right-click the orb |
 
 ## Privacy

@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Interop;
+using Switch.Core.Settings;
 using Forms = System.Windows.Forms;
 
 namespace Switch.App.Platform;
@@ -15,6 +16,7 @@ internal sealed class TrayIcon : IDisposable
     private readonly Forms.NotifyIcon _icon;
     private readonly Forms.ContextMenuStrip _menu = new();
     private readonly Forms.ToolStripMenuItem _toggle;
+    private readonly Forms.ToolStripMenuItem _shortcuts = new("Shortcut");
     private readonly Forms.ToolStripMenuItem _startup;
     private readonly Forms.ToolStripMenuItem _screenshots;
 
@@ -22,6 +24,13 @@ internal sealed class TrayIcon : IDisposable
     {
         _orb = orb;
         _toggle = Item("Hide orb", orb.Toggle);
+        foreach (var shortcut in Shortcut.All)
+        {
+            var choice = Item(shortcut.Label, () => orb.ChangeShortcut(shortcut));
+            choice.Tag = shortcut;
+            _shortcuts.DropDownItems.Add(choice);
+        }
+
         _startup = Item("Start with Windows", () => StartupEntry.Enabled = !StartupEntry.Enabled);
         _screenshots = Item("Show in screenshots", () => orb.ShowInScreenshots = !orb.ShowInScreenshots);
         _screenshots.ToolTipText = "Lets the orb appear in screenshots and screen sharing, but turns off the live glass effect.";
@@ -31,6 +40,7 @@ internal sealed class TrayIcon : IDisposable
             _toggle,
             Item("Find orb", orb.Appear),
             new Forms.ToolStripSeparator(),
+            _shortcuts,
             _startup,
             _screenshots,
             new Forms.ToolStripSeparator(),
@@ -82,7 +92,9 @@ internal sealed class TrayIcon : IDisposable
     private void Refresh()
     {
         _toggle.Text = _orb.IsVisible ? "Hide orb" : "Show orb";
-        _toggle.ShortcutKeyDisplayString = _orb.ShortcutAvailable ? "Ctrl+Alt+Space" : "";
+        _toggle.ShortcutKeyDisplayString = _orb.ShortcutWorks && !_orb.Shortcut.IsNone ? _orb.Shortcut.Label : "";
+        _shortcuts.Text = _orb.ShortcutWorks ? "Shortcut" : $"Shortcut ({_orb.Shortcut.Label} is in use)";
+        foreach (Forms.ToolStripMenuItem choice in _shortcuts.DropDownItems) choice.Checked = choice.Tag as Shortcut == _orb.Shortcut;
         _startup.Checked = StartupEntry.Enabled;
         _screenshots.Checked = _orb.ShowInScreenshots;
     }

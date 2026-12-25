@@ -8,7 +8,8 @@ The first version of Switch.
   converted copies are saved next to the originals.
 - Reads PNG, JPG, WEBP, GIF, BMP, ICO, TIFF, HEIC and AVIF. Saves as JPG, PNG, WEBP, ICO, BMP and PDF.
 - Converts several files at once.
-- Show or hide the orb with Ctrl+Alt+Space or the icon next to the clock.
+- Show or hide the orb with Win+Shift+O or the icon next to the clock. If the shortcut clashes
+  with another app, pick a different one in the menu.
 
 The installer isn't code-signed yet, so Windows may say "Windows protected your PC". Choose
 **More info**, then **Run anyway**.
