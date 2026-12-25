@@ -1,10 +1,10 @@
 # Switch
 
-Convert images by dragging them onto a floating orb. No editor, no uploads.
+Convert images and documents by dragging them onto a floating orb. No editor, no uploads.
 
 <img src="docs/orb.png" width="280" alt="A small glass orb with coral liquid inside, floating on a desktop"> <img src="docs/ring.png" width="280" alt="The orb opened into a glass ring of formats, with WEBP highlighted">
 
-1. Drag one or more images onto the orb. A ring of formats opens around it.
+1. Drag one or more files onto the orb. A ring of formats opens around it.
 2. Drop them on the format you want.
 3. The converted copy appears next to the original, which is never changed.
 
@@ -21,13 +21,25 @@ show a warning the first time: choose **More info**, then **Run anyway**.
 | Reads | Saves |
 | --- | --- |
 | PNG, JPG, WEBP, GIF, BMP, ICO, TIFF, HEIC, AVIF | JPG, PNG, WEBP, ICO, BMP, PDF |
+| PDF | JPG, PNG, TXT |
+| Word (DOCX) | PDF, JPG, PNG, TXT |
+| Text (TXT) and Markdown (MD) | PDF, JPG, PNG, and DOCX with Word |
+| DOC, RTF, ODT | PDF, DOCX, JPG, PNG, TXT, with Word |
+| PowerPoint (PPTX, PPT) | PDF, JPG, PNG, with PowerPoint |
+| Excel (XLSX, XLS) | PDF, JPG, PNG, with Excel |
 
 - Transparent areas turn white in formats without transparency (JPG, BMP and PDF).
 - Animated GIFs stay animated as WEBP. Other formats get the first frame.
 - Every page of a TIFF is kept: one PDF, or one image per page.
 - If the name is taken, Switch saves `photo (2).jpg`. It never replaces a file.
 
-Documents such as Word files are planned but not supported yet.
+"With Word" means Microsoft Word has to be installed on the PC. The ring only shows what your PC can do.
+
+- DOCX files are converted by Word if you have it, which keeps the layout exact. Without Word, Switch lays them
+  out itself: text, headings, lists, tables and pictures are kept, but fonts, headers and exact positions aren't.
+- Pages become `report - page 1.jpg` and so on. More than 10 pages go in a folder of their own.
+- Files with a password, and text from scanned PDFs, can't be converted.
+- Converting PDF to Word isn't supported.
 
 ## Using the orb
 
@@ -42,6 +54,10 @@ Documents such as Word files are planned but not supported yet.
 ## Privacy
 
 Everything happens on your PC. Switch has no network code, accounts or analytics.
+
+For documents, Switch may start Microsoft Office or Microsoft Edge out of sight. Office opens a temporary copy
+with macros turned off. Edge uses an empty temporary profile, never your own, and the page it prints can't load
+anything from the internet. The temporary files are deleted afterwards.
 
 To bend what's behind the glass, Switch copies the small patch of screen around the orb. Those pixels stay in
 memory and are overwritten by the next copy. Windows needs the orb left out of screenshots and screen sharing
@@ -60,7 +76,7 @@ dotnet test --solution Switch.slnx    # run the tests
 
 | Folder | What's in it |
 | --- | --- |
-| `src/Switch.Core` | Conversion, ring logic, animation and the glass renderer. No Windows code. |
+| `src/Switch.Core` | Conversion, ring logic, animation and the glass renderer |
 | `src/Switch.App` | The orb window, tray icon, shortcut and screen capture |
 | `tests` | Tests for both, including real drag and drop onto the orb |
 | `tools/AssetGen` | Draws the icon and the pictures above with the app's own renderer |

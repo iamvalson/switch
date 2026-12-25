@@ -5,7 +5,7 @@
     <AssemblyName>Switch</AssemblyName>
     <RootNamespace>Switch.App</RootNamespace>
     <AssemblyTitle>Switch</AssemblyTitle>
-    <Description>Drag an image onto the orb to convert it.</Description>
+    <Description>Drag an image or document onto the orb to convert it.</Description>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <PlatformTarget>x64</PlatformTarget>
@@ -24,5 +24,6 @@
     <InternalsVisibleTo Include="Switch.App.Tests" />
     <ProjectReference Include="..\Switch.Core\Switch.Core.csproj" />
     <Resource Include="..\..\assets\switch.ico" Link="switch.ico" />
+    <None Include="..\..\licenses\*.txt" LinkBase="licenses" CopyToPublishDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 </Project>

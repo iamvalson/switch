@@ -49,7 +49,19 @@ public sealed class Snapshots
             }
 
             await Task.Delay(900);
-            using (var drag = new ShellDrag(orb, ShellDrag.Files("letter.docx")))
+            using (var drag = new ShellDrag(orb, ShellDrag.Files("report.pdf")))
+            {
+                var (x, y) = RingGeometry.SliceCentre(1, 3);
+                var unit = 145 / RingGeometry.WindowHalf;
+                drag.Enter(orb.PointToScreen(new Point(145, 145)));
+                drag.Over(orb.PointToScreen(new Point(145 + x * unit, 145 - y * unit)));
+                await Task.Delay(900);
+                Picture(orb, Path.Combine(folder!, "7-document.png"));
+                drag.Leave();
+            }
+
+            await Task.Delay(900);
+            using (var drag = new ShellDrag(orb, ShellDrag.Files("song.mp3")))
             {
                 drag.Enter(orb.PointToScreen(new Point(145, 145)));
                 await Task.Delay(700);

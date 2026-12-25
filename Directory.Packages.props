@@ -3,7 +3,10 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
+    <PackageVersion Include="bblanchon.PDFium.Win32" Version="162.0.8230" />
     <PackageVersion Include="Magick.NET-Q8-x64" Version="15.1.2" />
+    <PackageVersion Include="Mammoth" Version="1.13.0" />
+    <PackageVersion Include="Markdig" Version="1.8.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
 </Project>
