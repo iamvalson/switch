@@ -1,0 +1,14 @@
+# Changelog
+
+## 0.1.0
+
+The first version of Switch.
+
+- A liquid glass orb that floats on your desktop. Drag images onto it, drop them on a format, and the
+  converted copies are saved next to the originals.
+- Reads PNG, JPG, WEBP, GIF, BMP, ICO, TIFF, HEIC and AVIF. Saves as JPG, PNG, WEBP, ICO, BMP and PDF.
+- Converts several files at once.
+- Show or hide the orb with Ctrl+Alt+Space or the icon next to the clock.
+
+The installer isn't code-signed yet, so Windows may say "Windows protected your PC". Choose
+**More info**, then **Run anyway**.

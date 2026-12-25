@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>Switch</AssemblyName>
+    <RootNamespace>Switch.App</RootNamespace>
+    <AssemblyTitle>Switch</AssemblyTitle>
+    <Description>Drag an image onto the orb to convert it.</Description>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\..\assets\switch.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Using Remove="System.Net.Http" />
+    <Using Include="System.IO" />
+    <InternalsVisibleTo Include="Switch.App.Tests" />
+    <ProjectReference Include="..\Switch.Core\Switch.Core.csproj" />
+    <Resource Include="..\..\assets\switch.ico" Link="switch.ico" />
+  </ItemGroup>
+</Project>

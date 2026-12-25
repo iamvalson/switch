@@ -1,0 +1,51 @@
+name: Release
+
+# To release: update the version in Directory.Build.props and CHANGELOG.md, merge, then
+#   git tag v1.2.3 && git push origin v1.2.3
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Check the version and find its notes
+        id: version
+        run: |
+          $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          $declared = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          if ($version -ne $declared) { throw "Tag is $version but Directory.Build.props says $declared" }
+          $log = Get-Content CHANGELOG.md -Raw
+          $match = [regex]::Match($log, "(?ms)^## $([regex]::Escape($version))\b[^\n]*\n(.*?)(?=^## |\z)")
+          if (-not $match.Success) { throw "CHANGELOG.md has no section for $version" }
+          $match.Groups[1].Value.Trim() | Set-Content notes.md
+          "number=$version" >> $env:GITHUB_OUTPUT
+      - run: dotnet test Switch.slnx -c Release
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+      - run: ./scripts/package.ps1 -Version ${{ steps.version.outputs.number }}
+      - run: ./scripts/smoke-test.ps1
+      - name: Publish
+        run: >
+          gh release create $env:GITHUB_REF_NAME --verify-tag --title "Switch ${{ steps.version.outputs.number }}" --notes-file notes.md
+          (Get-ChildItem artifacts/*-setup.exe) (Get-ChildItem artifacts/*-portable.zip) artifacts/SHA256SUMS.txt
+        env:
+          GH_TOKEN: ${{ github.token }}

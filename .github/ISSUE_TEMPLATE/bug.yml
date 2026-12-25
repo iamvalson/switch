@@ -1,0 +1,24 @@
+name: Something isn't working
+description: Report a problem with Switch
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: What did you drag, which format did you pick, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Switch version
+      description: Right-click the orb to see it.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Windows version
+      placeholder: Windows 11 24H2
+  - type: textarea
+    attributes:
+      label: Log
+      description: "If it helps, paste the end of %LOCALAPPDATA%\\Switch\\switch.log. It doesn't contain file names."
