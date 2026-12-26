@@ -21,7 +21,7 @@ internal static class OfficeApp
     internal static TimeSpan Limit { get; set; } = TimeSpan.FromMinutes(2);
 
     public static void Word(string source, string target, OutputFormat format, CancellationToken cancel) =>
-        Run("Word", "Word.Application", "WINWORD", cancel, app => app.Documents.Count, app =>
+        Run("Word", "Word.Application", "WINWORD", target, cancel, app => app.Documents.Count, app =>
         {
             app.Visible = false;
             app.DisplayAlerts = 0;
@@ -41,7 +41,7 @@ internal static class OfficeApp
         });
 
     public static void ExcelToPdf(string source, string target, CancellationToken cancel) =>
-        Run("Excel", "Excel.Application", "EXCEL", cancel, app => app.Workbooks.Count, app =>
+        Run("Excel", "Excel.Application", "EXCEL", target, cancel, app => app.Workbooks.Count, app =>
         {
             app.Visible = false;
             app.DisplayAlerts = false;
@@ -60,7 +60,7 @@ internal static class OfficeApp
         });
 
     public static void PowerPointToPdf(string source, string target, CancellationToken cancel) =>
-        Run("PowerPoint", "PowerPoint.Application", "POWERPNT", cancel, app => app.Presentations.Count, app =>
+        Run("PowerPoint", "PowerPoint.Application", "POWERPNT", target, cancel, app => app.Presentations.Count, app =>
         {
             app.AutomationSecurity = MacrosOff;
             var slides = app.Presentations.Open(source, -1, 0, 0); // read-only, keeps its title, no window
@@ -76,7 +76,7 @@ internal static class OfficeApp
         });
 
     private static void Run(
-        string name, string program, string process, CancellationToken cancel, Func<dynamic, int> openFiles, Action<dynamic> work)
+        string name, string program, string process, string target, CancellationToken cancel, Func<dynamic, int> openFiles, Action<dynamic> work)
     {
         var before = Running(process);
         Exception? failure = null;
@@ -112,6 +112,7 @@ internal static class OfficeApp
         StopOurs(process, before);
         if (failure is ConversionException) throw failure;
         if (failure is not null) throw Explain(failure, name);
+        if (!File.Exists(target)) throw new ConversionException($"{name} couldn't convert this file"); // rare, but it can fail without saying so
     }
 
     private static ConversionException Explain(Exception e, string name) => e switch
