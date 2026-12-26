@@ -27,18 +27,32 @@ internal static class Samples
         $"/Encrypt << /Filter /Standard /V 1 /R 2 /Length 40 /P -4 /O <{new string('1', 64)}> /U <{new string('2', 64)}> >> /ID [<0123456789ABCDEF> <0123456789ABCDEF>]",
         ["secret"]);
 
-    private static byte[] Pdf(string trailer, string[] pages)
+    private static byte[] Pdf(string trailer, string[] pages) =>
+        Pdf(trailer, "/MediaBox [0 0 360 180]", [.. pages.Select(text => text.Length == 0 ? "" : $"BT /F1 24 Tf 40 140 Td ({text}) Tj ET")]);
+
+    /// <summary>A PDF with A4 pages that have the given drawing commands. F1 is Helvetica and F2 is bold.</summary>
+    public static byte[] DrawnPdf(params string[] pages) => Pdf("", "/MediaBox [0 0 595 842]", pages);
+
+    public static byte[] TurnedPdf(int turn, string page) => Pdf("", $"/MediaBox [0 0 842 595] /Rotate {turn}", [page]);
+
+    /// <summary>The command that writes a line, measured from the top left.</summary>
+    public static string Text(double x, double y, string text, double size = 11, bool bold = false) =>
+        FormattableString.Invariant($"BT /F{(bold ? 2 : 1)} {size} Tf {x} {842 - y} Td ({text}) Tj ET\n");
+
+    public static string Line(double x1, double y1, double x2, double y2) => FormattableString.Invariant($"{x1} {842 - y1} m {x2} {842 - y2} l S\n");
+
+    private static byte[] Pdf(string trailer, string page, string[] contents)
     {
         var objects = new List<string>
         {
             "<< /Type /Catalog /Pages 2 0 R >>",
-            $"<< /Type /Pages /Count {pages.Length} /Kids [{string.Join(' ', pages.Select((_, i) => $"{4 + i * 2} 0 R"))}] >>",
+            $"<< /Type /Pages /Count {contents.Length} /Kids [{string.Join(' ', contents.Select((_, i) => $"{5 + i * 2} 0 R"))}] >>",
             "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+            "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>",
         };
-        foreach (var (text, i) in pages.Select((t, i) => (t, i)))
+        foreach (var (content, i) in contents.Select((c, i) => (c, i)))
         {
-            var content = text.Length == 0 ? "" : $"BT /F1 24 Tf 40 140 Td ({text}) Tj ET";
-            objects.Add($"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 360 180] /Contents {5 + i * 2} 0 R /Resources << /Font << /F1 3 0 R >> >> >>");
+            objects.Add($"<< /Type /Page /Parent 2 0 R {page} /Contents {6 + i * 2} 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>");
             objects.Add($"<< /Length {content.Length} >>\nstream\n{content}\nendstream");
         }
 

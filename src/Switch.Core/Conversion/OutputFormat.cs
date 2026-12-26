@@ -51,7 +51,7 @@ public sealed record OutputFormat(string Label, string Extension, ImageKind? Kin
     private static IReadOnlyList<OutputFormat> Reachable(ImageKind? image, DocumentKind? document, Engines engines) => document switch
     {
         _ when image is not null => Images,
-        DocumentKind.Pdf => [Pdf, Jpg, Png, Txt],
+        DocumentKind.Pdf => Documents,
         DocumentKind.Docx => engines.Layout ? Documents : [Docx, Txt],
         DocumentKind.Doc or DocumentKind.Rtf or DocumentKind.Odt when engines.Word => Documents,
         DocumentKind.PowerPoint when engines.PowerPoint => [Pdf, Jpg, Png],

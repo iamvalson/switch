@@ -22,7 +22,7 @@ public class FormatTests
         var edge = none with { Edge = "msedge.exe" };
         var office = new Engines(true, true, true, "msedge.exe");
 
-        Assert.Equal(["JPG", "PNG", "TXT"], Labels(none, "a.pdf"));
+        Assert.Equal(["DOCX", "JPG", "PNG", "TXT"], Labels(none, "a.pdf"));
         Assert.Equal(["TXT"], Labels(none, "a.docx"));
         Assert.Equal(["PDF", "JPG", "PNG", "TXT"], Labels(edge, "a.DOCX"));
         Assert.Empty(Labels(edge, "a.doc", "b.xlsx", "c.pptx"));
@@ -37,7 +37,7 @@ public class FormatTests
     {
         var edge = new Engines(false, false, false, "msedge.exe");
         Assert.Equal(["PDF", "JPG", "PNG"], Labels(edge, "a.pdf", "b.webp"));
-        Assert.Equal(["PDF", "JPG", "PNG", "TXT"], Labels(edge, "a.pdf", "b.docx"));
+        Assert.Equal(["PDF", "DOCX", "JPG", "PNG", "TXT"], Labels(edge, "a.pdf", "b.docx"));
         Assert.Equal(["PDF", "JPG", "PNG"], Labels(edge, "a.docx", "b.png", "c.xlsx"));
     }
 

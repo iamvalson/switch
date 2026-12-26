@@ -21,7 +21,7 @@ show a warning the first time: choose **More info**, then **Run anyway**.
 | Reads | Saves |
 | --- | --- |
 | PNG, JPG, WEBP, GIF, BMP, ICO, TIFF, HEIC, AVIF | JPG, PNG, WEBP, ICO, BMP, PDF |
-| PDF | JPG, PNG, TXT |
+| PDF, also scanned | DOCX, JPG, PNG, TXT |
 | Word (DOCX) | PDF, JPG, PNG, TXT |
 | Text (TXT) and Markdown (MD) | PDF, JPG, PNG, and DOCX with Word |
 | DOC, RTF, ODT | PDF, DOCX, JPG, PNG, TXT, with Word |
@@ -38,8 +38,11 @@ show a warning the first time: choose **More info**, then **Run anyway**.
 - DOCX files are converted by Word if you have it, which keeps the layout exact. Without Word, Switch lays them
   out itself: text, headings, lists, tables and pictures are kept, but fonts, headers and exact positions aren't.
 - Pages become `report - page 1.jpg` and so on. More than 10 pages go in a folder of their own.
-- Files with a password, and text from scanned PDFs, can't be converted.
-- Converting PDF to Word isn't supported.
+- PDF to Word doesn't need Word. Text, headings, lists, tables, columns, pictures, headers and footers can be edited
+  afterwards. Simple layouts come out nearly the same; complicated ones, such as magazines, less exactly.
+- Text on scanned pages is recognised on your PC by Windows, in the languages Windows has text recognition for. Check
+  the result: a letter can be misread, and handwriting usually isn't recognised.
+- Files with a password can't be converted.
 
 ## Using the orb
 

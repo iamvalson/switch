@@ -1,5 +1,6 @@
 using System.Text;
 using ImageMagick;
+using Switch.Core.Conversion.PdfToWord;
 
 namespace Switch.Core.Conversion;
 
@@ -78,6 +79,12 @@ public sealed class DocumentConverter(Engines? engines = null)
         {
             var text = Encoding.UTF8.GetBytes(ToText(copy, kind, work, cancel));
             return [OutputFile.Save(folder, name, format.Extension, s => s.Write(text), cancel)];
+        }
+
+        if (format == OutputFormat.Docx && kind == DocumentKind.Pdf)
+        {
+            using var source = new PdfFile(File.ReadAllBytes(copy));
+            return [OutputFile.Save(folder, name, format.Extension, s => PdfToWordConverter.Convert(source, s, cancel), cancel)];
         }
 
         if (format == OutputFormat.Docx)
@@ -161,12 +168,15 @@ public sealed class DocumentConverter(Engines? engines = null)
         for (var i = 0; i < pdf.PageCount; i++)
         {
             cancel.ThrowIfCancellationRequested();
-            pages.Add(pdf.Text(i));
+            var text = pdf.Text(i);
+            pages.Add(string.IsNullOrWhiteSpace(text) ? PdfToWordConverter.ReadScan(pdf, i, cancel) : text);
         }
 
         return pages.All(string.IsNullOrWhiteSpace)
-            ? throw new ConversionException("This PDF has no text, only pictures")
+            ? throw new ConversionException(TextRecognizer.Available || !HasScans() ? "This PDF has no text, only pictures" : TextRecognizer.Missing)
             : string.Join(Environment.NewLine + Environment.NewLine, pages);
+
+        bool HasScans() => Enumerable.Range(0, pdf.PageCount).Any(i => ScanReader.Suits(pdf.Content(i)));
     }
 
     private static List<string> ToPictures(string path, string folder, string name, OutputFormat format, CancellationToken cancel)

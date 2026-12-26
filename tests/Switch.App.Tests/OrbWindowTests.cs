@@ -48,12 +48,12 @@ public sealed class OrbWindowTests : IDisposable
         using (var drag = new ShellDrag(orb, ShellDrag.Files(source)))
         {
             drag.Enter(At(orb, 0, 0));
-            Assert.Equal(["JPG", "PNG", "TXT"], orb.Session.Formats.Select(f => f.Label));
+            Assert.Equal(["DOCX", "JPG", "PNG", "TXT"], orb.Session.Formats.Select(f => f.Label));
             drag.Leave();
         }
 
         await DropOn(orb, 0, source);
-        Assert.Equal("Saved report.jpg", orb.PillMessage);
+        Assert.Equal("Saved report.docx", orb.PillMessage);
     });
 
     [Fact]

@@ -251,6 +251,19 @@ public sealed class OfficeTests : IDisposable
     }
 
     [Fact]
+    public void Word_opens_documents_made_from_pdfs()
+    {
+        Needs(Engines.Installed.Word, "Word");
+        var before = Process.GetProcessesByName("WINWORD").Length;
+        var docx = Convert(Write("report.pdf", PdfToWordTests.Report()), OutputFormat.Docx);
+        var text = PdfText(docx);
+        Assert.Contains("Yearly report", text);
+        Assert.Contains("Lagos", text);
+        Assert.Contains("Page 2", text);
+        NothingLeft("WINWORD", before);
+    }
+
+    [Fact]
     public void Word_saves_markdown_as_docx()
     {
         Needs(Engines.Installed.Word, "Word");
